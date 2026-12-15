@@ -1,0 +1,59 @@
+rules_version = '2';
+// ĐỀ XUẤT quy tắc bảo mật — chưa được áp dụng tự động. Dán vào Firebase Console → Firestore Database → Rules
+// (áp dụng cho dự án onthi-cdfc5).
+// Ý tưởng: ai cũng ĐỌC được nội dung đã xuất bản; chỉ tài khoản quản trị mới được ĐỌC bản nháp và GHI.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "nguyenduy27529@gmail.com";
+    }
+
+    // Ôn thi
+    match /examSubjects/{id} {
+      allow read: if resource.data.isPublished == true || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /exams/{id} {
+      allow read: if resource.data.isPublished == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // ---- TOPIK I ----
+    // Đề & cụm: người học chỉ đọc được bản đã xuất bản; chỉ quản trị mới ghi / đọc bản nháp.
+    match /topikExams/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /topikSets/{id} {
+      allow read: if resource.data.isPublished == true || isAdmin();
+      allow write: if isAdmin();
+    }
+    // Chỉ mục cụm đã xuất bản (1 tài liệu nhỏ) — ai cũng đọc được.
+    match /topikMeta/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // Hình & MP3 (mã khó đoán, chỉ tải khi cần). Người học chỉ đọc.
+    match /topikAssets/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+      match /chunks/{c} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+    // Dữ liệu cá nhân của người học (đồng bộ lịch sử): chỉ chính chủ.
+    match /topikUsers/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      match /history/{h} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Mọi thứ khác: đóng.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
