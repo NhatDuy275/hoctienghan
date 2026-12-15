@@ -1,0 +1,16 @@
+{
+  "name": "Không gian học tập",
+  "short_name": "Học tập",
+  "description": "Ôn thi trực tuyến: môn học, đề thi và luyện tập.",
+  "lang": "vi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6efe9",
+  "theme_color": "#c94f6d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

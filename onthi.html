@@ -8,10 +8,11 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="stylesheet" href="./topik/topik.css">
 <style>
 :root{--bg:#f6efe9;--surface:#fffaf6;--fg:#2b2528;--muted:#7a6f74;--primary:#5676d8;--primary-fg:#fff;--border:#e6d8d0;--ok:#2e9e5b;--r:16px}
 @media(prefers-color-scheme:dark){:root{--bg:#17131a;--surface:#221c26;--fg:#f1e9ee;--muted:#a89ca3;--border:#392f3e}}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
+*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:inherit;text-decoration:none}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;margin:.2em 0}h2{margin:.2em 0}h3{margin:.3em 0}
 .shell{min-height:100vh;display:flex;flex-direction:column}
@@ -23,9 +24,9 @@ a{color:inherit;text-decoration:none}h1{font-size:clamp(2rem,5vw,3.2rem);line-he
 .user-pill{color:var(--muted);font-size:.9rem}
 .exit-btn{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--border);color:var(--muted);font-size:.9rem;white-space:nowrap}
 .exit-btn:hover{color:var(--primary);border-color:var(--primary)}
-.main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:32px 20px 60px}
+.main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:32px max(20px,env(safe-area-inset-right,0px)) calc(60px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
 .footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 20px 30px}
-@media(max-width:760px){.user-pill{display:none}.topbar{flex-wrap:wrap;gap:6px 12px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}.nav{flex:1 0 100%;order:3}.nav a{flex:1;justify-content:center;padding:8px 4px;font-size:.9rem}.exit-btn{margin-left:auto}.main{padding:24px 14px 48px}}
+@media(max-width:760px){.user-pill{display:none}.topbar{flex-wrap:wrap;gap:6px 12px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}.nav{flex:1 0 100%;order:3}.nav a{flex:1;justify-content:center;padding:8px 4px;font-size:.9rem}.exit-btn{margin-left:auto}.main{padding:24px max(14px,env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}}
 .eyebrow{color:var(--primary);font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .lead{color:var(--muted);font-size:1.05rem}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px}
@@ -71,7 +72,6 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:6px 10px
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .skeleton{min-height:140px;background:linear-gradient(90deg,var(--surface) 25%,color-mix(in srgb,var(--border) 60%,var(--surface)) 50%,var(--surface) 75%);background-size:200% 100%;animation:sk 1.3s ease-in-out infinite}
 @keyframes sk{to{background-position:-200% 0}}
-.main{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px));padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 .button:active{transform:translateY(1px)}
 @media(pointer:coarse){.button,.nav a,.answer,.opt span,.exit-btn{min-height:44px}.button.sm{min-height:40px}}
 @media(prefers-reduced-motion:reduce){.skeleton{animation:none}}
@@ -79,14 +79,15 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:6px 10px
 </head>
 <body><div id="app"></div>
 <script type="module">
-// Ôn thi – 1 web duy nhất + Firebase (Firestore + Authentication), hash routing. Giao diện & cách dùng giống Hangul.
+// Ôn thi – Firebase (Firestore + Authentication), hash routing.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, setPersistence, inMemoryPersistence, signInWithEmailAndPassword, signOut, updatePassword } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, query, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { initTopik } from "./topik/topik-ui.js";  // TOPIK I (module riêng)
 
 const firebaseConfig = { apiKey: "AIzaSyDVfyRcI8GMyd56H6Agj2qUmzH-K1uTyG4", authDomain: "onthi-cdfc5.firebaseapp.com", projectId: "onthi-cdfc5", appId: "1:21467745610:web:4d8b176c45d56b3b3d45b3" };
 const ADMIN_EMAIL = "nguyenduy27529@gmail.com";  // "mã quản trị" = mật khẩu của tài khoản này trong Authentication
-const HOME_URL = "./index.html#/";               // nút ⏻ Thoát quay về màn hình chờ của Hangul
+const HOME_URL = "./index.html#/";               // nút ⏻ Thoát quay về màn hình chọn ứng dụng
 
 const fbApp = initializeApp(firebaseConfig), db = getFirestore(fbApp), auth = getAuth(fbApp);
 const authReady = setPersistence(auth, inMemoryPersistence);
@@ -140,13 +141,14 @@ const opt = (name, val, label, cfg) => `<label class="opt"><input type="radio" n
 const lnk = (href, title) => `<a href="#${href}" class="${path() === href ? "active" : ""}">${title}</a>`;
 
 function shell(content) {
-  app.innerHTML = `<div class="shell"><header class="topbar"><a href="#/" class="brand"><span class="mark">✎</span>Ôn thi</a><nav class="nav">${lnk("/", "Môn học")}${lnk("/profile", "Tôi")}</nav><span class="user-pill">${state.user ? `Xin chào, ${esc(state.user.name)}` : "Học từ đề thi thật"}</span><a href="${HOME_URL}" class="exit-btn" aria-label="Thoát ra màn hình chờ">⏻ <span>Thoát</span></a></header><main class="main">${loadError ? `<div class="notice" style="margin-bottom:16px">Không tải được dữ liệu từ Firebase — đang dùng dữ liệu đã lưu trên máy (nếu có). Lý do: <b>${esc(loadError)}</b></div>` : ""}${content}</main><footer class="footer">Ôn thi · Học từ đề thi do quản trị viên cung cấp. · <a href="#/admin">Quản trị</a></footer></div>`;
+  app.onclick = app.onsubmit = app.onchange = null;  // bỏ handler quản trị còn sót; admin() sẽ gắn lại sau khi vẽ
+  app.innerHTML = `<div class="shell"><header class="topbar"><a href="#/" class="brand"><span class="mark">✎</span>Ôn thi</a><nav class="nav">${lnk("/", "Môn học")}<a href="#/topik" class="${path().startsWith("/topik") ? "active" : ""}">TOPIK</a>${lnk("/profile", "Tôi")}</nav><span class="user-pill">${state.user ? `Xin chào, ${esc(state.user.name)}` : "Học từ đề thi thật"}</span><a href="${HOME_URL}" class="exit-btn" aria-label="Thoát ra màn hình chờ">⏻ <span>Thoát</span></a></header><main class="main">${loadError ? `<div class="notice" style="margin-bottom:16px">Không tải được dữ liệu từ Firebase — đang dùng dữ liệu đã lưu trên máy (nếu có). Lý do: <b>${esc(loadError)}</b></div>` : ""}${content}</main><footer class="footer">Ôn thi · Học từ đề thi do quản trị viên cung cấp. · <a href="#/admin">Quản trị</a></footer></div>`;
 }
 
 // ---------- Trang: môn học → đề thi → chế độ ----------
 function home() {
   const ss = SUBJECTS.filter(s => s.isPublished !== false);
-  shell(`<div class="eyebrow">Thư viện đề thi</div><h1>Ôn thi</h1><p class="lead">Chọn môn học để xem các đề thi.</p><div class="grid">${ss.map(s => `<a class="card exam-subject" href="#/subject/${s.id}"><div class="row"><span class="exam-icon">${esc(s.icon || "📚")}</span><div><h2>${esc(s.title)}</h2><span class="chip">${testsFor(s.id).length} đề thi</span></div></div>${s.description ? `<p class="lead">${esc(s.description)}</p>` : ""}</a>`).join("") || `<div class="card empty">Chưa có môn học nào. Hãy quay lại sau nhé.</div>`}</div>`);
+  shell(`<div class="eyebrow">Thư viện đề thi</div><h1>Ôn thi</h1><p class="lead">Chọn môn học để xem các đề thi.</p><div class="grid"><a class="card exam-subject" href="#/topik"><div class="row"><span class="exam-icon">🇰🇷</span><div><h2>Luyện thi TOPIK I</h2><span class="chip">Nghe · Đọc hiểu</span></div></div><p class="lead">Luyện tổng hợp hoặc theo cụm, nghe MP3, lưu lịch sử.</p></a>${ss.map(s => `<a class="card exam-subject" href="#/subject/${s.id}"><div class="row"><span class="exam-icon">${esc(s.icon || "📚")}</span><div><h2>${esc(s.title)}</h2><span class="chip">${testsFor(s.id).length} đề thi</span></div></div>${s.description ? `<p class="lead">${esc(s.description)}</p>` : ""}</a>`).join("") || `<div class="card empty">Chưa có môn học nào. Hãy quay lại sau nhé.</div>`}</div>`);
 }
 function subjectPage(id) {
   const s = subject(id); if (!s) return home();
@@ -244,7 +246,7 @@ function profile() {
   document.querySelector("#reset")?.addEventListener("click", () => { if (confirm("Xoá toàn bộ hồ sơ và lịch sử?")) { Object.assign(state, { user: null, sessions: [] }); save(); profile(); } });
 }
 function download(name, text, type = "application/json") {
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); URL.revokeObjectURL(a.href);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 // ---------- Quản trị ----------
@@ -470,6 +472,7 @@ async function pickTyped(type, file) { if (!file) return; try { stageTyped(type,
 const csvOut = rows => "\ufeffsep=,\n" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
 async function adminClick(e) {
   const b = e.target.closest("[data-act]"); if (!b) return;
+  if (b.dataset.act.startsWith("tk-")) return topik.adminClick(b);  // TOPIK I
   const a = b.dataset.act, id = Number(b.dataset.id), i = Number(b.dataset.i), ty = b.dataset.t;
   const subjTests = () => EXAMS.filter(x => x.subjectId === adminSubjId);
   const curQs = () => EXAMS.find(x => x.id === adminExamId)?.questions || [];
@@ -540,6 +543,7 @@ async function adminClick(e) {
 async function adminSubmit(e) {
   e.preventDefault();
   const f = e.target, kind = f.dataset.form, d = Object.fromEntries(new FormData(f)), t = s => String(s ?? "").trim();
+  if (kind?.startsWith("tk-")) return topik.adminSubmit(f, d);  // TOPIK I
   if (kind === "subj") {
     const id = adminEdit.id; adminEdit = null; const s = id && subject(id), nid = id ?? newId();
     return act(() => setDoc(doc(db, "examSubjects", String(nid)), { title: t(d.title), icon: t(d.icon) || "📚", description: t(d.description), ...(s ? {} : { isPublished: true, order: nid }) }, { merge: true }));
@@ -565,13 +569,14 @@ async function adminSubmit(e) {
   }
 }
 function admin() {
-  if (adminPin === null) return adminGate();
-  const tabs = [["subjects", "Môn học & đề thi"], ["data", "Dữ liệu"]];
-  const body = adminQEdit ? qForm() : adminEdit ? adminForm() : adminTab === "subjects" ? (adminExamId ? adminQuestions() : adminSubjId ? adminTests() : adminSubjects()) : adminData();
+  if (adminPin === null) { topik.adminReset(); return adminGate(); }
+  const tabs = [["subjects", "Môn học & đề thi"], ["topik", "TOPIK I"], ["data", "Dữ liệu"]];
+  const body = adminTab === "topik" && !adminQEdit && !adminEdit ? topik.adminView() : adminQEdit ? qForm() : adminEdit ? adminForm() : adminTab === "subjects" ? (adminExamId ? adminQuestions() : adminSubjId ? adminTests() : adminSubjects()) : adminData();
   shell(`<div class="eyebrow">Quản trị</div><h1>Quản lý Ôn thi</h1><div class="row">${tabs.map(([k, v]) => btn("tab", v, `data-tab="${k}"`, adminTab === k && !adminEdit && !adminQEdit ? "" : "ghost")).join("")}${btn("lock", "Khoá", "", "ghost")}</div><div style="margin-top:20px">${body}</div>`);
   const main = document.querySelector("#app");
   main.onclick = adminClick; main.onsubmit = adminSubmit;
   main.onchange = async ev => {
+    if (ev.target.id?.startsWith("tk-")) return topik.adminChange(ev.target);  // TOPIK I
     const id = ev.target.id, m = id.match(/^imp-q-(mc|tf|short)$/);
     if (m) return pickTyped(m[1], ev.target.files[0]);
     if (id === "imp-exam") return pickExam(ev.target.files[0]);
@@ -593,11 +598,15 @@ function admin() {
   };
 }
 
+const topik = initTopik({ shell, esc, app, path, db, firebaseOptions: fbApp.options, newId, btn, rerender: () => admin() });
+
 function render() {
   const p = path();
-  if (p === "/" || p === "/index.html") return home();
-  if (p === "/profile") return profile();
+  if (p === "/" || p === "/index.html") { topik.leave(); return home(); }
+  if (p === "/profile") { topik.leave(); return profile(); }
   if (p === "/admin") return admin();
+  if (p === "/topik" || p.startsWith("/topik/")) return topik.render();
+  topik.leave();
   let m;
   if ((m = p.match(/^\/subject\/(\d+)$/))) return subjectPage(Number(m[1]));
   if ((m = p.match(/^\/test\/(\d+)$/))) return setup(Number(m[1]));
@@ -606,7 +615,7 @@ function render() {
 }
 window.addEventListener("hashchange", () => {
   if (path() !== "/admin" && adminPin !== null) { adminPin = null; signOut(auth).catch(() => {}); }  // rời khu quản trị = đóng phiên
-  render(); window.scrollTo(0, 0);
+  render(); window.scrollTo({ top: 0, behavior: "instant" });
 });
 (async function init() {
   const cached = readCache();
